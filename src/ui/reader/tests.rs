@@ -233,6 +233,8 @@ fn click_html_options_and_export_local_activity() -> Result<()> {
         html.contains("InspectScene")
             && html.contains("<img ")
             && html.contains("<details class=run>")
+            && html.contains("步骤 1 的图片")
+            && html.find("InspectScene") < html.find("<img ")
     );
     assert_eq!(fs::read_to_string(log)?, content);
     assert!(!store.backups.exists());

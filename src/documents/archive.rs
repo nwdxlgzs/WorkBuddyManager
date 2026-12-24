@@ -10,6 +10,7 @@ use crate::{
         validate_content,
     },
 };
+use std::collections::BTreeMap;
 
 #[derive(Default, Clone, Copy)]
 pub struct HtmlOptions {
@@ -99,6 +100,47 @@ impl Archive {
         self.body.push_str("\">");
         Ok(())
     }
+    fn gallery(&mut self, pictures: &[&Picture], step: Option<usize>, inline: bool) -> Result<()> {
+        let open = if inline { " open" } else { "" };
+        write!(self.body, "<details class=gallery{open}><summary>")?;
+        if let Some(i) = step {
+            write!(self.body, "步骤 {} 的图片", i + 1)?;
+        } else {
+            self.body.push_str("查看图片");
+        }
+        write!(
+            self.body,
+            " <span class=badge>{} 张</span></summary><div class=photos>",
+            pictures.len()
+        )?;
+        for (i, pic) in pictures.iter().enumerate() {
+            self.body.push_str("<figure>");
+            if let Err(e) = self.embed(pic) {
+                self.skipped += 1;
+                self.body.push_str("<div class=missing>图片未嵌入 · ");
+                let reason = e.to_string();
+                text(
+                    &mut self.body,
+                    if e.is::<std::io::Error>() {
+                        "文件无法读取"
+                    } else {
+                        &reason
+                    },
+                );
+                self.body.push_str("</div>");
+            }
+            write!(
+                self.body,
+                "<figcaption><span>图 {}</span> <span class=filename>",
+                i + 1
+            )?;
+            text(&mut self.body, &pic.name);
+            self.body.push_str("</span></figcaption></figure>");
+            self.check_size()?;
+        }
+        self.body.push_str("</div></details>");
+        Ok(())
+    }
     fn group(&mut self, g: &Group, options: HtmlOptions) -> Result<()> {
         let images = options.images && !g.images.is_empty();
         let steps = options.steps && !g.steps.is_empty();
@@ -106,38 +148,21 @@ impl Archive {
             return Ok(());
         }
         self.body.push_str("<div class=activity>");
+        // Results may arrive out of order. Use the call's step, never the first
+        // image offset or the arrival order, and never guess an attachment's owner.
+        let mut by_step = BTreeMap::<usize, Vec<&Picture>>::new();
         if images {
-            write!(
-                self.body,
-                "<details class=gallery><summary>查看图片 <span class=badge>{} 张</span></summary><div class=photos>",
-                g.images.len()
-            )?;
-            for (i, pic) in g.images.iter().enumerate() {
-                self.body.push_str("<figure>");
-                if let Err(e) = self.embed(pic) {
-                    self.skipped += 1;
-                    self.body.push_str("<div class=missing>图片未嵌入 · ");
-                    let reason = e.to_string();
-                    text(
-                        &mut self.body,
-                        if e.is::<std::io::Error>() {
-                            "文件无法读取"
-                        } else {
-                            &reason
-                        },
-                    );
-                    self.body.push_str("</div>");
+            let mut attachments = Vec::new();
+            for pic in &g.images {
+                if let Some(i) = pic.step.filter(|&i| i < g.steps.len()) {
+                    by_step.entry(i).or_default().push(pic);
+                } else {
+                    attachments.push(pic);
                 }
-                write!(self.body, "<figcaption><span>图 {}", i + 1)?;
-                if steps && let Some(step) = pic.step {
-                    write!(self.body, " · 步骤 {}", step + 1)?;
-                }
-                self.body.push_str("</span> <span class=filename>");
-                text(&mut self.body, &pic.name);
-                self.body.push_str("</span></figcaption></figure>");
-                self.check_size()?;
             }
-            self.body.push_str("</div></details>");
+            if !attachments.is_empty() {
+                self.gallery(&attachments, None, false)?;
+            }
         }
         if steps {
             self.steps += g.steps.len();
@@ -146,6 +171,10 @@ impl Archive {
                 "<details class=run><summary>执行记录 <span class=badge>{} 步</span>",
                 g.steps.len()
             )?;
+            if !by_step.is_empty() {
+                let count: usize = by_step.values().map(Vec::len).sum();
+                write!(self.body, " <span class=badge>{count} 张图片</span>")?;
+            }
             if g.failed > 0 {
                 write!(self.body, " <span class=fail>{} 失败</span>", g.failed)?;
             }
@@ -167,7 +196,7 @@ impl Archive {
                 };
                 write!(
                     self.body,
-                    "<details class=step><summary><span class=num>{:02}</span> <b>",
+                    "<div class=step><details class=action><summary><span class=num>{:02}</span> <b>",
                     i + 1
                 )?;
                 text(&mut self.body, &step.name);
@@ -179,19 +208,22 @@ impl Archive {
                     self.body,
                     " <span class={class}>{label}</span></summary><div class=detail><div class=bar>"
                 )?;
-                if images && let Some(index) = step.image {
-                    write!(
-                        self.body,
-                        "<button type=button class=jump data-image={index}>查看图片</button>"
-                    )?;
-                }
                 self.body
                     .push_str("<button class=copy type=button>复制详情</button></div><pre>");
                 text(&mut self.body, &step.detail);
                 self.body.push_str("</pre></div></details>");
+                if let Some(pictures) = by_step.get(&i) {
+                    self.gallery(pictures, Some(i), true)?;
+                }
+                self.body.push_str("</div>");
                 self.check_size()?;
             }
             self.body.push_str("</div></details>");
+        } else {
+            // Images-only exports retain the source number without the tool or its arguments.
+            for (i, pictures) in by_step {
+                self.gallery(&pictures, Some(i), false)?;
+            }
         }
         self.body.push_str("</div>");
         Ok(())

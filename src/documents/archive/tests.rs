@@ -82,7 +82,7 @@ fn standalone_html_options_and_real_decoders() -> Result<()> {
     let (tmp, store, task) = setup()?;
     let log = task.log.clone().unwrap();
     let before = fs::read(&log)?;
-    for (images, steps) in [(true, true), (true, false), (false, true)] {
+    for (images, steps) in [(true, true), (true, false), (false, true), (false, false)] {
         let target = tmp.path().join(format!("{images}-{steps}.html"));
         let write = || {
             local_html(
@@ -97,7 +97,7 @@ fn standalone_html_options_and_real_decoders() -> Result<()> {
         let html = fs::read_to_string(&target)?;
         assert_eq!(html.matches("<img ").count(), if images { 3 } else { 0 });
         assert_eq!(
-            html.matches("<details class=step>").count(),
+            html.matches("<div class=step>").count(),
             if steps { 11 } else { 0 }
         );
         assert_eq!(html.contains("const observatory"), steps);
@@ -109,6 +109,13 @@ fn standalone_html_options_and_real_decoders() -> Result<()> {
                 && !html.contains("file://")
                 && !html.contains(&task.cwd)
         );
+        assert_eq!(
+            html.matches("<details class=gallery").count(),
+            if images { 3 } else { 0 }
+        );
+        assert_eq!(html.contains("步骤 3 的图片"), images);
+        assert_eq!(html.contains("步骤 4 的图片"), images);
+        assert_eq!(html.contains("<b>ViewImage</b>"), steps);
         if images {
             let encoded = html
                 .split_once("data:image/png;base64,")
@@ -124,6 +131,19 @@ fn standalone_html_options_and_real_decoders() -> Result<()> {
         if images && steps {
             assert!(html.find("放在山脊").unwrap() < html.find("<details class=run>").unwrap());
             assert!(html.find("const observatory").unwrap() < html.find("观测站的窗户").unwrap());
+            let position = |needle: &str| html.find(needle).unwrap();
+            let first = position("<b>ViewImage</b>");
+            let second = position("<b>present_files</b>");
+            let first_image = position("<img ");
+            assert!(
+                first < first_image && first_image < second,
+                "step 3 image is outside step 3"
+            );
+            let fourth = &html[second..position("<b>Edit</b>")];
+            assert_eq!(fourth.matches("<figure>").count(), 2);
+            assert!(fourth.contains("<span class=filename>缩略图.webp"));
+            assert!(fourth.contains("<span class=filename>未保存.png"));
+            assert!(position("再把视角拉远一点") < position("<span class=filename>内嵌图片"));
             if let Some(base) = std::env::var_os("WBM_SAMPLE_DIR") {
                 fs::copy(&target, Path::new(&base).join("图文对话.html"))?;
             }
@@ -201,5 +221,52 @@ fn html_options_respect_boundaries_and_wbe_text() -> Result<()> {
     text(&mut escaped, crate::LICENSE);
     assert!(html.contains(&escaped));
     assert!(html.contains("![plain]"));
+    Ok(())
+}
+
+#[test]
+fn pictures_follow_the_call_across_pages_and_reversed_results() -> Result<()> {
+    let root = tempfile::tempdir()?;
+    let mut activity = Activity::new(env!("CARGO_MANIFEST_DIR"), root.path(), "demo");
+    let image = |name: &str| json!({"type":"image", "path":name});
+    activity.attachments(0, &[image("message.png")], &[]);
+    for i in 1..=9 {
+        activity.event(
+            0,
+            &json!({"type":"function_call", "callId":i.to_string(), "name":format!("tool-{i}")}),
+            "demo",
+        );
+    }
+    // A later message and the order of results must not move images to another run.
+    for (id, images) in [
+        ("9", vec![image("last.png"), image("shared.png")]),
+        ("1", vec![image("first.png"), image("shared.png")]),
+    ] {
+        activity.event(
+            1,
+            &json!({"type":"function_call_result", "callId":id, "output":images}),
+            "demo",
+        );
+    }
+    activity.finish();
+    let mut page = Archive::default();
+    page.add(
+        &sample_chat(),
+        Some(&activity),
+        HtmlOptions {
+            images: true,
+            steps: true,
+        },
+    )?;
+    let rows: Vec<_> = page.body.split("<div class=step>").collect();
+    assert_eq!(rows.len(), 10);
+    assert!(rows[0].contains("message.png") && !rows[0].contains("shared.png"));
+    for (i, file) in [(1, "first.png"), (9, "last.png")] {
+        assert!(rows[i].contains(&format!("步骤 {i} 的图片")));
+        assert!(rows[i].contains(file) && rows[i].contains("shared.png"));
+        assert_eq!(rows[i].matches("<figure>").count(), 2);
+    }
+    assert!(rows[2..9].iter().all(|row| !row.contains("<figure>")));
+    assert_eq!(page.skipped, 5);
     Ok(())
 }

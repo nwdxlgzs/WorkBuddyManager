@@ -11,3 +11,6 @@
 用户协议与免责声明.txt text eol=lf
 LICENSE text eol=lf
 THIRD_PARTY_NOTICES.txt text eol=lf
+*.cmd text eol=crlf
+*.woff2 binary
+*.mp4 binary

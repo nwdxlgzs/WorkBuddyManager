@@ -12,7 +12,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = ('docs/mock-tasks.png', 'docs/mock-preview.png', 'LICENSE', 'README.md', '用户协议与免责声明.txt', '验证报告.md', 'THIRD_PARTY_NOTICES.txt')
+DOCS = ('docs/mock-tasks.png', 'docs/mock-preview.png', 'docs/mock-html.png', 'LICENSE', 'README.md', '用户协议与免责声明.txt', '验证报告.md', 'THIRD_PARTY_NOTICES.txt')
 # Keep this explicit. Logs, local backups and even unexpected files in src/ stay private.
 SOURCES = '''
 .cargo/config.toml .gitignore .gitattributes Cargo.lock Cargo.toml

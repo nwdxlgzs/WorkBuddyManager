@@ -1,6 +1,6 @@
 [package]
 name = "workbuddy-manager"
-version = "1.9.1"
+version = "1.9.2"
 authors = ["nwdxlgzs (GitHub @nwdxlgzs)"]
 license = "AGPL-3.0-only"
 edition = "2024"

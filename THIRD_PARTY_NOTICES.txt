@@ -1,4 +1,4 @@
-WorkBuddy Manager 1.9.1 • Windows and Linux third-party licenses and notices
+WorkBuddy Manager 1.9.2 • Windows and Linux third-party licenses and notices
 
 ab_glyph v0.2.33    Apache-2.0
 ab_glyph_rasterizer v0.1.10    Apache-2.0

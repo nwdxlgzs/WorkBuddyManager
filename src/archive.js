@@ -144,17 +144,17 @@
       title.onkeydown = function (e) {
         if (e.keyCode === 13 || e.keyCode === 32) { e.preventDefault(); title.click(); }
       };
-      disclose(item, false);
+      disclose(item, item.hasAttribute('open'));
     });
     root.classList.add('custom-details');
   }
   if (byId('expand')) {
     byId('expand').onclick = function () {
-      each(doc.querySelectorAll('article:not([hidden]) .activity > details'), function (item) { disclose(item, true); });
+      each(doc.querySelectorAll('article:not([hidden]) .activity > details, article:not([hidden]) .step .gallery'), function (item) { disclose(item, true); });
       locate();
     };
     byId('collapse').onclick = function () {
-      each(doc.querySelectorAll('article:not([hidden]) details'), function (item) { disclose(item, false); });
+      each(doc.querySelectorAll('article:not([hidden]) .activity > details, article:not([hidden]) .action'), function (item) { disclose(item, false); });
       locate();
     };
   }
@@ -201,22 +201,14 @@
       magnify(false);
     }
     photos.onclick = function (e) { if (e.target.tagName === 'IMG') zoom.click(); };
-    each(gallery.parentNode.querySelectorAll('.jump'), function (button) {
-      button.onclick = function () {
-        disclose(gallery, true);
-        display(Number(button.getAttribute('data-image')));
-        gallery.firstElementChild.focus();
-        gallery.scrollIntoView(true);
-      };
-    });
     display(0);
   });
   var printHidden = null;
   window.addEventListener('beforeprint', function () {
     if (printHidden) return;
-    printHidden = doc.querySelectorAll('article:not([hidden]) .run[open] .step[hidden], article:not([hidden]) .gallery[open] figure[hidden]');
+    printHidden = doc.querySelectorAll('article:not([hidden]) .run[open] .step[hidden], article:not([hidden]) .activity > .gallery[open] figure[hidden], article:not([hidden]) .run[open] .gallery[open] figure[hidden]');
     each(printHidden, function (item) { hide(item, false); });
-    each(doc.querySelectorAll('.gallery[open] img'), function (img) { img.setAttribute('loading', 'eager'); });
+    each(doc.querySelectorAll('article:not([hidden]) .activity > .gallery[open] img, article:not([hidden]) .run[open] .gallery[open] img'), function (img) { img.setAttribute('loading', 'eager'); });
   });
   window.addEventListener('afterprint', function () {
     if (printHidden) each(printHidden, function (item) { hide(item, true); });
