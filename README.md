@@ -41,7 +41,7 @@ chmod +x WorkBuddyManager-linux-x64
 
 ![模拟对话、执行步骤与星空示例图](docs/mock-preview.png)
 
-仓库的 [Promo 目录](Promo/README.md) 提供宣传片制作脚本、分镜和模拟素材。
+仓库的 [Promo 目录](Promo/README.md) 提供宣传片制作脚本、分镜和模拟素材。Pop729 版本将“让对话，跟你走。”按音乐节拍落在片尾，工程不包含用户本地音乐文件。
 
 ## 首次启动与接受记录
 

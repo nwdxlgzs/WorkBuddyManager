@@ -9,3 +9,11 @@
 /Continuity/vault*.png
 /Continuity/ten*.png
 /Continuity/sign*.png
+
+# Local soundtrack and generated files for the alternate cut.
+/*.mp3
+/Pop729/assets/
+/Pop729/.hyperframes/
+/Pop729/node_modules/
+/Pop729/renders/
+/Pop729/.cache/

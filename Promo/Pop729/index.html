@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN" data-resolution="landscape">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920,height=1080">
+<title>WorkBuddy Manager · 让对话，跟你走。</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:Manrope;src:url('assets/manrope.woff2') format('woff2');font-weight:200 800;font-display:block}
+:root{--paper:#f5f6f8;--ink:#101418;--jade:#077d73;--foam:#8fead9;--soft:#525d65;--type:Manrope,"Microsoft YaHei","PingFang SC",sans-serif}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body{width:1920px;height:1080px;overflow:hidden;background:var(--paper);font-family:var(--type);font-weight:500;color:var(--ink);text-rendering:geometricPrecision}
+#film,.shot,.plate,.field{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden}
+#film{isolation:isolate}.shot{background:var(--paper);transform-origin:center center}#copy,#preview,#vault,#port,#inline,#clients,#closing{opacity:0}.plate,.field{display:block;object-fit:cover;pointer-events:none}
+.scene-content{position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding:0 142px;gap:0;justify-content:center;box-sizing:border-box}
+h1,h2,h3,.line{font-weight:700;letter-spacing:-.055em;line-height:1.19;white-space:nowrap}.line{display:block}.jade{color:var(--jade)}.small-copy{color:var(--soft);font-weight:500;line-height:1.6;letter-spacing:-.025em;font-size:41px}
+#intro .scene-content{padding:0 0 18px 158px;align-items:flex-start}.product{font-weight:770;letter-spacing:-.052em;font-size:51px;word-spacing:.085em;line-height:1.2;margin:0 0 44px 5px}.product .suffix{font-weight:500;color:var(--soft)}.intro-title{font-size:144px}.intro-title .line:nth-child(2){margin-top:6px}
+#copy .scene-content{align-items:center;justify-content:flex-start;padding:65px 0 0;gap:52px;perspective:3100px}
+#copy h2,#port h2{font-size:99px;letter-spacing:-.055em}.desk{width:1250px;height:798px;position:relative;flex:none;transform-style:preserve-3d}
+.window{position:relative;width:100%;height:100%;border-radius:28px;background:white;overflow:hidden;box-shadow:0 3px 4px #17232312,0 12px 30px #12334616,0 60px 115px -22px #092a3c50,0 0 0 1px #17404e12}
+#app{display:block;width:1250px;height:798px}.window:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #23344218;pointer-events:none}
+.picked{position:absolute;left:211px;top:226px;height:65px;width:697px;background:#079e8e14;border:2px solid #03897889;border-radius:12px}
+.pickmark{position:absolute;top:249px;left:228px;display:grid;place-items:center;width:17px;height:17px;background:var(--jade);border-radius:5px}
+.pickmark svg{width:13px;height:13px}.pointer{position:absolute;left:236px;top:256px;width:33px;height:41px;filter:drop-shadow(1px 3px 3px #0003);transform-origin:2px 2px}
+.pair{position:absolute;left:50%;top:32%;width:1576px;margin-left:-788px;display:flex;justify-content:space-between;align-items:center;height:224px;transform-style:preserve-3d}
+.ticket{width:683px;background:#ffffff;height:220px;border-radius:43px;display:flex;align-items:center;padding:0 37px;gap:26px;box-shadow:0 50px 86px -24px #06383450,0 6px 19px #144a4821,inset 0 2px 5px #ffffff;position:relative;z-index:2}
+.ticket .token{flex:none;font-weight:800;letter-spacing:-.07em;display:grid;place-items:center;background:#e2f4f1;color:var(--jade);height:118px;width:118px;border-radius:33px;font-size:68px}
+.ticket p{font-size:30px;color:var(--soft);font-weight:500;line-height:1.3;margin-bottom:10px}.ticket h3{font-size:41px;letter-spacing:-.044em}.ticket.to{background:#087b71;color:#fff;box-shadow:0 45px 90px -14px #00514a60,0 7px 19px #07574e33,inset 0 1px 2px #ffffff52}.ticket.to p{color:#d9fff5}.ticket.to .token{background:#f0fff9}
+.route{position:absolute;left:676px;top:81px;width:224px;height:64px;z-index:1}.flight{display:block;position:absolute;top:25px;left:-4px;width:16px;height:16px;background:var(--jade);border-radius:50%;box-shadow:0 0 0 8px #99eee57a}
+#preview{background:#080e1b;color:var(--paper)}#preview .scene-content{align-items:flex-start;padding:0 0 32px 126px;perspective:3000px}
+#preview h2{font-size:107px;line-height:1.24;letter-spacing:-.052em}#preview h2 .line{line-height:1.25}#preview .small-copy{font-size:36px;margin-top:36px;color:#d9e4ee;line-height:1.65}.foam{color:var(--foam)}
+.reader{position:absolute;right:87px;top:162px;height:752px;width:1024px;background:#feffff;padding:23px;border-radius:42px;box-shadow:0 0 0 2px #ffffff7a,0 60px 110px #0004,0 0 100px #84cec31c;transform:perspective(2600px) rotateY(-8deg) rotateX(2deg) rotateZ(1.4deg);transform-style:preserve-3d}
+.reader-shot{width:978px;height:706px;overflow:hidden;border-radius:24px;background:url('assets/mock-preview.png') -344px -164px/1364px auto no-repeat}
+.photo{width:634px;height:264px;position:absolute;top:226px;left:196px;border-radius:2px;box-shadow:0 0 0 1px #ffffff30;overflow:hidden;transform-origin:50% 48%}.photo img{display:block;width:100%;height:100%}
+.flare{position:absolute;inset:0;background:linear-gradient(112deg,transparent 36%,#e2fffd45 50%,transparent 64%);transform:translateX(110%)}
+#vault .scene-content{align-items:flex-start;padding-left:164px;padding-bottom:10px}#vault h2{font-size:143px}#vault .small-copy{margin:43px 0 0 4px;font-size:39px}#vault .small-copy strong{font-size:45px;color:var(--jade);font-weight:760;font-variant-numeric:tabular-nums}
+#port .scene-content{justify-content:flex-start;padding:93px 0 0;gap:77px;align-items:center}
+.files{display:flex;width:1350px;justify-content:space-around;gap:34px;perspective:2500px}.format{display:flex;flex:1;flex-direction:column;align-items:center;gap:8px;transform-style:preserve-3d}
+.paper{position:relative;height:439px;width:352px;transform-style:preserve-3d;filter:drop-shadow(1px 2px 2px #21474b1a) drop-shadow(0 39px 34px #103f4840)}
+.face{position:absolute;inset:0;background:linear-gradient(137deg,#fff 46%,#edf2f7 98%);border-radius:46px;clip-path:polygon(0 0,67% 0,100% 26.4%,100% 100%,0 100%);box-shadow:inset 0 -4px 5px #113f4d12,inset 0 3px 3px #ffffff;overflow:hidden;display:flex;align-items:center;flex-direction:column;justify-content:flex-end;padding:0 0 40px}
+.corner{position:absolute;top:0;right:0;height:116px;width:116px;clip-path:polygon(0 0,100% 100%,0 100%);border-bottom-left-radius:26px;background:linear-gradient(132deg,#eff5f9,#c3d1db 55%,#fcfdff);z-index:2}.crease{position:absolute;right:8px;top:17px;background:#37485241;filter:blur(11px);width:111px;height:101px;border-radius:0 0 0 22px;transform:skewY(8deg)}
+.file-type{font-size:70px;letter-spacing:-.07em;line-height:1.1;font-weight:800;color:var(--ink)}.lock{width:150px;height:165px;margin-bottom:24px;overflow:visible}.paper-art{width:298px;height:128px;background:url('assets/mock-night.jpg') center/cover;border-radius:14px;margin-bottom:44px}.format p{font-size:39px;letter-spacing:-.025em;margin-top:62px;font-weight:650;line-height:1.4;color:var(--ink)}.paper-a{transform:rotateZ(-7deg) rotateY(8deg)}.paper-b{transform:rotateZ(7deg) rotateY(-8deg)}
+#clients{background:#070a0c;color:var(--paper)}#clients .scene-content{width:100%;padding:0 85px 32px 1010px;align-items:flex-start}#clients h2{line-height:1.3;font-size:83px;font-weight:700;margin-bottom:43px;letter-spacing:-.05em}#clients h2 .line{line-height:1.24}
+.names{display:grid;grid-template-columns:391px 380px;column-gap:25px;row-gap:17px;align-items:baseline;letter-spacing:-.035em;font-size:37px;line-height:1.35;color:#e3eaeb;font-weight:550}.names span{display:block;white-space:nowrap}
+#closing .scene-content{justify-content:flex-start;align-items:center;padding:511px 0 0;gap:0}#closing h2{font-size:111px;font-weight:790;word-spacing:.067em;letter-spacing:-.055em;line-height:1.18}#closing h3 span{display:inline-block}#closing h3{font-size:66px;margin:30px 0 0;color:var(--jade);letter-spacing:-.05em}#closing p{display:flex;align-items:center;gap:27px;color:var(--soft);font-size:32px;letter-spacing:-.015em;font-weight:580;margin-top:81px}
+.divider{height:27px;width:2px;display:block;background:#97a3a7}#closing .small-logo{width:28px;height:28px;vertical-align:-3px;margin-right:10px}
+#inline{background:#f6f9f9}
+#inline .scene-content{padding:0 85px 0 139px;flex-direction:row;gap:46px;align-items:center;justify-content:space-between}
+#inline h2{font-size:110px;line-height:1.27}#inline .line{line-height:1.27}
+#inline .small-copy{font-size:39px;margin-top:40px}
+.page-detail{position:relative;flex:none;background:white;border:1px solid #deebeb;border-radius:34px;overflow:hidden;width:898px;height:894px;box-shadow:0 2px 4px #153a3d0c,0 37px 90px -36px #09494864;transform:rotateY(-5deg) rotateZ(1.25deg);transform-origin:50% 45%}
+.sheet-surface{position:relative;width:920px;left:-11px;top:-47px}
+.sheet-surface img{display:block;width:920px;height:auto}
+#inline .scene-content{perspective:3100px}
+#inline .field{background:radial-gradient(ellipse at 95% 85%,#ace2d9 0%,#e2f5f1 34%,#f7f9fb 67%)}
+.emphasis{position:absolute;left:8.45%;height:3.5%;width:21.4%;background:#41dccf21;border:2px solid #09827779;border-radius:14px;transform-origin:left center}
+#third{top:26.25%}#fourth{top:75.0%}
+</style>
+</head>
+<body>
+<main id="film" data-composition-id="main" data-start="0" data-duration="33" data-width="1920" data-height="1080" data-fps="60">
+  <audio id="music" data-start="0" data-duration="33" data-track-index="2" data-volume="1" src="assets/score.wav"></audio>
+  <section class="shot" id="intro">
+    <video class="plate clip" id="introFilm" data-start="0" data-duration="5.2" data-track-index="0" src="assets/mark.mp4" muted playsinline preload="auto"></video>
+    <div class="scene-content">
+      <p class="product">WorkBuddy <span class="suffix">Manager</span></p>
+      <h1 class="intro-title"><span class="line">换个账号，</span><span class="line jade">带上对话。</span></h1>
+    </div>
+  </section>
+  <section class="shot" id="copy">
+    <div class="field" id="silk" style="background:url('assets/silk.jpg') center/cover" data-layout-ignore></div>
+    <div class="scene-content">
+      <h2>跨账号复制，<span class="jade">保留原对话。</span></h2>
+      <div class="desk" data-layout-allow-overflow>
+        <div class="window">
+          <img id="app" src="assets/mock-tasks.png" alt="模拟账号的任务列表">
+          <div class="picked"></div>
+          <div class="pickmark"><svg viewBox="0 0 20 20"><path d="M3 10l5 5L17 5" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <svg class="pointer" viewBox="0 0 40 50"><path d="M3 3L3 39L13 30L22 47L29 43L20 27L35 27Z" fill="#101418" stroke="white" stroke-width="2.8" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="pair">
+          <div class="ticket from"><span class="token">A</span><div><p>模拟账号 A</p><h3>设计星空观测站的横幅</h3></div></div>
+          <div class="route"><svg width="224" height="64" viewBox="0 0 224 64"><path d="M0 33H224" stroke="#077d73" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round"/></svg><i class="flight"></i></div>
+          <div class="ticket to"><span class="token">B</span><div><p>模拟账号 B</p><h3>设计星空观测站的横幅</h3></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="shot" id="preview">
+    <div class="field" id="sky" style="background:url('assets/night.jpg') center/cover" data-layout-ignore></div>
+    <div class="scene-content">
+      <h2><span class="line">回看对话，</span><span class="line foam">细节也在。</span></h2>
+      <p class="small-copy"><span>搜消息，看图片，</span><span style="display:block">展开每一步执行记录。</span></p>
+      <div class="reader" data-layout-allow-overflow>
+        <div class="reader-shot"></div>
+        <div class="photo"><img id="observatory" src="assets/mock-night.jpg" alt="模拟对话里的星空观测站"><div class="flare"></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="shot" id="vault">
+    <video class="plate clip" id="vaultFilm" data-start="12.95" data-duration="5" data-track-index="0" src="assets/vault.mp4" muted playsinline preload="auto"></video>
+    <div class="scene-content"><h2><span class="line">先备份，</span><span class="line jade">再迁移。</span></h2><p class="small-copy"><span>默认保留最近 <strong>20</strong> 份临时备份。</span><span style="display:block">重要的，随时收藏。</span></p></div>
+  </section>
+  <section class="shot" id="port">
+    <div class="field" id="fold" style="background:url('assets/fold.jpg') center/cover" data-layout-ignore></div>
+    <div class="scene-content">
+      <h2>换台电脑，<span class="jade">对话也能带走。</span></h2>
+      <div class="files">
+        <div class="format" id="wbe">
+          <div class="paper paper-a"><div class="face"><div class="crease"></div><div class="corner"></div>
+            <svg class="lock" viewBox="0 0 150 165" fill="none"><defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#66dbc7"/><stop offset=".6" stop-color="#09877b"/><stop offset="1" stop-color="#015c55"/></linearGradient></defs><path class="hoop" d="M36 82V57a39 39 0 1 1 78 0v25" stroke="#0a615c" stroke-width="15" stroke-linecap="round"/><rect y="68" x="9" rx="22" width="132" height="94" fill="url(#metal)"/><circle cx="75" cy="108" r="12" fill="#f5fffd"/><path d="M75 114v19" stroke="#f5fffd" stroke-width="11" stroke-linecap="round"/></svg>
+            <div class="file-type">.wbe</div>
+          </div></div>
+          <p>可选加密，跨设备迁移</p>
+        </div>
+        <div class="format" id="html">
+          <div class="paper paper-b"><div class="face"><div class="crease"></div><div class="corner"></div><div class="paper-art"></div><div class="file-type">HTML</div></div></div>
+          <p>单文件，图文一起存</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="shot" id="inline">
+    <div class="field" id="mint" data-layout-ignore></div>
+    <div class="scene-content">
+      <div class="caption"><h2><span class="line">图片，</span><span class="line jade">跟着步骤走。</span></h2><p class="small-copy">导出 HTML，离线也能看。</p></div>
+      <div class="page-detail" data-layout-allow-overflow><div class="sheet-surface" data-layout-allow-overflow>
+        <img alt="模拟导出页面中第 3 步的全景图和第 4 步的缩略图" src="assets/mock-html.png"><div class="emphasis" id="third"></div><div class="emphasis" id="fourth"></div>
+      </div></div>
+    </div>
+  </section>
+  <section class="shot" id="clients">
+    <video class="plate clip" id="tenFilm" data-start="23.95" data-duration="5" data-track-index="0" src="assets/ten.mp4" muted playsinline preload="auto"></video>
+    <div class="scene-content">
+      <h2><span class="line">对话可迁至</span><span class="line foam">10 个本机客户端。</span></h2>
+      <div class="names"><span>Codex</span><span>Claude Code</span><span>OpenCode</span><span>ZCode</span><span>DeepSeek Harness</span><span>MiniMax Code</span><span>Pi</span><span>Kimi Code</span><span>Qoder CLI</span><span>TRAE CLI</span></div>
+    </div>
+  </section>
+  <section class="shot" id="closing">
+    <video class="plate clip" id="endFilm" data-start="28.4" data-duration="4.6" data-track-index="1" src="assets/sign.mp4" muted playsinline preload="auto"></video>
+    <div class="scene-content">
+      <h2>WorkBuddy Manager</h2>
+      <h3><span>让对话，</span><span>跟你走。</span></h3>
+      <p><span>Windows&nbsp;&nbsp; · &nbsp;&nbsp;Linux</span><i class="divider"></i><span>GitHub&nbsp; @nwdxlgzs</span></p>
+    </div>
+  </section>
+</main>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({paused:true});
+window.__timelines.main=tl;
+// The next shot covers the last one. No disappearing content before a cut.
+function focus(oldShot,nextShot,t,d,push){
+  tl.to(oldShot,{scale:push,filter:'blur(14px)',duration:d,ease:'sine.inOut'},t);
+  tl.fromTo(nextShot,{opacity:0,scale:1.045,filter:'blur(11px)'},{opacity:1,scale:1,filter:'blur(0px)',duration:d,ease:'power2.inOut',immediateRender:false},t);
+  tl.set(oldShot,{opacity:0},t+d);
+}
+function lift(oldShot,nextShot,t,d){
+  tl.to(oldShot,{scale:.935,y:-32,filter:'blur(8px)',duration:d,ease:'power2.inOut'},t);
+  tl.fromTo(nextShot,{opacity:1,clipPath:'inset(100% 0% 0% 0% round 120px 120px 0px 0px)'},{opacity:1,clipPath:'inset(0% 0% 0% 0% round 0px 0px 0px 0px)',duration:d,ease:'power3.inOut',immediateRender:false},t);
+  tl.set(oldShot,{opacity:0},t+d*.94);
+}
+// At 109 BPM, the first downbeat is 35 ms after the start of the file.
+// In each scene the midpoint of the transition falls on the marked beat.
+const beat=n=>Math.round((.035+n*60/109)*60)/60;
+const hit=(n,lead=0)=>Math.round((beat(n)-lead)*60)/60;
+// 01. Two layers of the mark separate, then lock together with the title.
+tl.addLabel('mark',0);
+tl.from('#intro .product',{opacity:0,x:-24,duration:.74,ease:'power2.out'},hit(1,.04));
+tl.from('#intro .intro-title .line:first-child',{opacity:0,y:68,filter:'blur(9px)',duration:.82,ease:'power4.out'},hit(2,.05));
+tl.from('#intro .intro-title .jade',{opacity:0,y:66,rotationX:-35,transformOrigin:'50% 100%',duration:.9,ease:'expo.out'},hit(3,.04));
+tl.from('#intro .scene-content',{scale:.958,transformOrigin:'12% 50%',duration:3.48,ease:'sine.out'},.59);
+// 02. The first kick opens the task list. The next three accents click, copy, and land.
+tl.addLabel('copy',beat(8));focus('#intro','#copy',4.15,.5667,1.135);
+tl.from('#silk',{scale:1.16,x:101,duration:4.78,ease:'sine.inOut'},4.16);
+tl.from('#copy h2',{opacity:0,y:47,duration:.67,ease:'power3.out'},hit(8,.1));
+tl.from('#copy h2 span',{opacity:0,duration:.46,ease:'sine.out'},hit(8.5,.04));
+tl.from('.desk',{opacity:0,y:156,rotationX:23,scale:.87,duration:.88,ease:'power4.out'},hit(8,.05));
+tl.from('.pointer',{x:476,y:288,opacity:0,duration:.54,ease:'power2.inOut'},hit(8.75,.02));
+tl.from('.picked',{scaleX:.04,opacity:0,duration:.4,transformOrigin:'left center',ease:'power2.out'},hit(10,.02));
+tl.from('.pickmark',{scale:.01,opacity:0,duration:.27,ease:'back.out(1.7)'},hit(10,.055));
+tl.to('.pointer',{scale:.71,yoyo:true,repeat:1,duration:.1,ease:'power1.inOut'},hit(10,.1));
+tl.to('.window',{scale:.938,filter:'blur(6px)',opacity:.59,duration:.64,ease:'sine.inOut'},hit(11,.22));
+tl.from('.ticket.from',{x:211,y:-147,scale:.65,opacity:0,duration:.58,ease:'expo.out'},hit(11,.11));
+tl.from('.route',{scaleX:.001,transformOrigin:'left center',opacity:0,duration:.46,ease:'power2.out'},hit(11.5,.02));
+tl.from('.flight',{scale:.012,opacity:0,duration:.15,ease:'sine.out'},hit(12,.17));
+tl.to('.flight',{x:224,duration:.55,ease:'power2.inOut'},hit(12));
+tl.from('.ticket.to',{opacity:0,scale:.72,x:-169,rotationY:19,transformOrigin:'left center',duration:.54,ease:'back.out(1.1)'},hit(13,.26));
+tl.from('.ticket.to .token',{opacity:0,scale:.58,duration:.32,ease:'power3.out'},hit(13,.04));
+tl.to('.pair',{scale:1.035,y:-6,duration:1.09,ease:'sine.inOut'},7.47);
+// 03. The image rises out of the mock conversation as the percussion changes.
+tl.addLabel('read',beat(16));lift('#copy','#preview',8.55,.58);
+tl.from('#sky',{scale:1.18,x:-108,y:39,duration:4.72,ease:'sine.out'},8.56);
+tl.from('.reader',{opacity:0,scale:.81,x:182,y:85,rotationY:-29,rotationZ:5,duration:.91,ease:'power4.out'},hit(16,.16));
+tl.from('#preview h2 .line:first-child',{opacity:0,x:-62,duration:.62,ease:'power3.out'},hit(16,.09));
+tl.from('#preview h2 .foam',{opacity:0,filter:'blur(12px)',y:34,duration:.73,ease:'expo.out'},hit(16.5,.04));
+tl.from('#preview .small-copy span',{opacity:0,y:26,duration:.57,stagger:.14,ease:'power2.out'},hit(17,.02));
+tl.from('.photo',{opacity:0,scale:.965,duration:.32,ease:'sine.out'},hit(17.5));
+tl.to('.reader',{rotationY:-2,rotationZ:-1.5,x:-15,y:-7,duration:3.19,ease:'sine.inOut'},9.75);
+tl.to('.reader-shot',{filter:'blur(4px)',opacity:.47,duration:.69,ease:'power2.inOut'},hit(20,.39));
+tl.to('.photo',{scale:1.725,y:5,borderRadius:'17px',boxShadow:'0px 22px 55px 1px #102c4c63',duration:.94,ease:'power3.inOut'},hit(20,.47));
+tl.from('.flare',{xPercent:-242,duration:1.12,ease:'power1.inOut'},hit(21,.46));
+tl.to('#observatory',{scale:1.075,duration:1.58,ease:'sine.inOut'},hit(21));
+// 04. The layers expand under the two phrases and settle under the check mark.
+tl.addLabel('backup',beat(24));focus('#preview','#vault',12.95,.59,1.16);
+tl.from('#vault h2 .line:first-child',{opacity:0,y:44,duration:.61,ease:'power3.out'},hit(24.5,-.04));
+tl.from('#vault h2 .jade',{opacity:0,x:-34,filter:'blur(10px)',duration:.67,ease:'expo.out'},hit(25.25,.06));
+tl.from('#vault .small-copy span',{opacity:0,y:27,stagger:.275,duration:.59,ease:'power2.out'},hit(26,.05));
+tl.from('#vault strong',{color:'#525d65',duration:.53,ease:'sine.inOut'},hit(27,.06));
+tl.from('#vault .scene-content',{scale:.972,transformOrigin:'10% 50%',duration:3.91,ease:'sine.out'},13.28);
+// 05. Two file types, one on each accent.
+tl.addLabel('files',beat(32));focus('#vault','#port',17.38333,.51667,1.076);
+tl.from('#fold',{scale:1.147,x:-132,duration:3.6,ease:'sine.inOut'},17.39);
+tl.from('#port h2',{opacity:0,scale:.91,duration:.78,ease:'expo.out'},hit(32,.13));
+tl.from('#port h2 span',{opacity:0,duration:.52,ease:'power1.out'},hit(32.5,.03));
+tl.from('.paper-a',{opacity:0,x:281,y:121,rotationZ:8,rotationY:61,duration:.74,ease:'power4.out'},hit(33,.18));
+tl.from('.paper-b',{opacity:0,x:-286,y:111,rotationZ:-5,rotationY:-49,duration:.7,ease:'power3.out'},hit(34,.18));
+tl.from('.hoop',{y:-18,duration:.36,ease:'back.out(1.5)'},hit(34,.05));
+tl.from('#wbe p',{opacity:0,y:26,duration:.47,ease:'power3.out'},hit(33.5));
+tl.from('#html p',{opacity:0,filter:'blur(6px)',duration:.55,ease:'sine.out'},hit(34.5,.06));
+tl.from('.paper-art',{opacity:0,scale:.78,duration:.46,ease:'expo.out'},hit(34.5,.12));
+tl.to('.paper-a',{rotationZ:-3,rotationY:2,y:-13,duration:1.48,ease:'sine.inOut'},19.12);
+tl.to('.paper-b',{rotationZ:4,rotationY:-4,y:-17,duration:1.38,ease:'sine.inOut'},19.31);
+// 06. Match the HTML file to the actual export. Highlight one real step at a time.
+tl.addLabel('html',beat(38));focus('#port','#inline',20.7,.5,1.095);
+tl.from('#mint',{scale:1.14,x:60,duration:3.22,ease:'sine.out'},20.73);
+tl.from('.page-detail',{opacity:0,y:128,x:-145,scale:.45,rotationZ:9,rotationY:-27,transformOrigin:'50% 50%',duration:.83,ease:'power4.out'},20.74);
+tl.from('#inline h2 .line:first-child',{opacity:0,y:44,duration:.61,ease:'power3.out'},hit(38,.06));
+tl.from('#inline .jade',{opacity:0,x:-41,filter:'blur(10px)',duration:.64,ease:'expo.out'},hit(38.5,.05));
+tl.from('#inline .small-copy',{opacity:0,y:21,duration:.58,ease:'sine.out'},hit(39,.03));
+tl.from('#third',{opacity:0,scaleX:.33,duration:.45,ease:'power3.out'},hit(39,.06));
+tl.to('.sheet-surface',{y:-74,duration:.64,ease:'power3.inOut'},hit(40,.19));
+tl.from('#fourth',{opacity:0,scaleX:.28,duration:.48,ease:'power2.out'},hit(41,.08));
+tl.to('.page-detail',{rotationY:0,rotationZ:-.5,scale:1.02,duration:2.25,ease:'sine.inOut'},21.61);
+// 07. Reveal the ten destinations in five pairs.
+tl.addLabel('clients',beat(44));lift('#inline','#clients',23.95,.6);
+tl.from('#clients h2 .line:first-child',{opacity:0,x:35,duration:.59,ease:'power3.out'},hit(44,.09));
+tl.from('#clients h2 .foam',{opacity:0,y:29,filter:'blur(11px)',duration:.69,ease:'expo.out'},hit(44.5,.07));
+for(let row=0;row<5;row++){
+  tl.from('#clients .names span:nth-child('+(row*2+1)+'), #clients .names span:nth-child('+(row*2+2)+')',{opacity:0,y:22,stagger:.07,duration:.52,ease:'power3.out'},hit(45.25+row*.5,.07));
+}
+tl.from('#clients .scene-content',{scale:.97,transformOrigin:'55% 42%',duration:4,ease:'sine.out'},24.22);
+// 08. The original track winds down into the wordmark.
+tl.addLabel('sign',beat(52));focus('#clients','#closing',28.4,.5,1.057);
+tl.from('#closing h2',{opacity:0,scale:.913,y:24,filter:'blur(9px)',duration:.83,ease:'power3.out'},hit(53,.13));
+tl.from('#closing h3 span:first-child',{opacity:0,y:24,filter:'blur(6px)',duration:.54,ease:'power3.out'},hit(54,.11));
+tl.from('#closing h3 span:last-child',{opacity:0,y:24,filter:'blur(6px)',duration:.54,ease:'power3.out'},hit(55,.11));
+tl.from('#closing p span',{opacity:0,y:18,stagger:.095,duration:.56,ease:'power2.out'},hit(56,.09));
+tl.from('.divider',{scaleY:.01,opacity:0,duration:.44,ease:'expo.out'},hit(56,.07));
+tl.from('#closing .scene-content',{scale:.978,transformOrigin:'50% 44%',duration:4.33,ease:'sine.out'},28.67);
+</script>
+</body>
+</html>

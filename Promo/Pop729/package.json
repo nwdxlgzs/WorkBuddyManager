@@ -1,0 +1,11 @@
+{
+  "name": "workbuddy-pop729",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.67 preview",
+    "check": "npx --yes hyperframes@0.10.67 check",
+    "render": "npx --yes hyperframes@0.10.67 render --fps 60 --quality high --workers 3 --output renders/WorkBuddy-Manager-Pop729.mp4",
+    "prepare-media": "python prepare.py"
+  }
+}
